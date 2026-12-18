@@ -19,3 +19,13 @@ h2{font-family:serif;margin:6px 0 16px}p{font-weight:500;line-height:1.65;font-s
 @media(orientation:portrait){#scene.square{inset:50% auto auto 50%;width:min(119vw,105vh);height:min(119vw,105vh);translate:-50% -50%}}
 #decor .item{z-index:75}
 .pet em{display:block}
+#diveBtn{position:fixed;right:3%;top:max(88px,calc(env(safe-area-inset-top) + 66px));font-size:14px}
+.ocean .pet,.ocean .pet:hover{background:none}
+.ocean #scene{transform-origin:50% 78%}
+.ocean #sky b{border:1px solid #ffffffad;background:#fff2;box-shadow:inset 2px 2px #ffffff85;width:10px;height:10px;border-radius:50%;top:76%;animation-name:rise}
+@keyframes rise{to{transform:translate(22px,-86vh)}}
+.eel{overflow:hidden;clip-path:inset(0 0 15%);transform-origin:50% 85%}
+.eel span{transform-origin:40% 86%}
+.eel:after{content:'';position:absolute;bottom:11%;height:8%;left:16%;width:52%;background:#eed29d;border-radius:50%;box-shadow:0 -2px 3px #a0653e60}
+.ocean+header~footer output{position:fixed;top:max(97px,calc(env(safe-area-inset-top) + 85px));font-size:13px;max-width:66vw;left:3%}
+@media(max-height:540px){.ocean+header~footer output{top:8px;left:50%;transform:translateX(-50%);max-width:38vw}.ocean .eel{top:81%!important}}
