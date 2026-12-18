@@ -12,7 +12,7 @@ const msg=s=>note.textContent=s
 const btn=(label,fn,on=false)=>'<button class="'+(on?'on':'')+'" onclick="'+fn+'">'+label+'</button>'
 const grid=arr=>'<div class="grid">'+arr.join('')+'</div>'
 function show(h,body){content.innerHTML='<h2>'+h+'</h2>'+body;if(!panel.open)panel.showModal();panel.scrollTop=0}
-const icon=i=>'<img alt="" src="t'+i+'.webp">'
+const icon=i=>'<img alt="" src="t'+i+'.webp?v=2">'
 const pic=i=>i?'b'+i+'.webp':portrait.matches?'tall.webp':'wide.webp'
 function layout(){
  let bg=state.area===5?state.theme:state.area
@@ -43,7 +43,7 @@ function enter(k,all=false){
   if(!state.seen.includes(id))state.seen.push(id)
   let el=document.createElement('button');el.className='pet';el.setAttribute('aria-label',names[id])
   let [x,y]=spots[i]
-  el.innerHTML='<span style="background-image:url(a'+id+'.webp)"></span><em></em>'
+  el.innerHTML='<span style="background-image:url(a'+id+'.webp?v=2)"></span><em></em>'
   let p={id,el,x,y,base:x,goal:x+(i%2?5:-5),energy:55+rand(45),food:50+rand(50),mood:65,action:i?'idle':'walk',age:0,duration:2+rand(5),flip:false}
   el.onclick=e=>{if(tool?.kind==="furn")return;e.stopPropagation();interact(p)}
   pets.append(el);group.push(p);paint(p)
@@ -68,7 +68,7 @@ function interact(p){
  }
  tool=null
 }
-function move(p,x){p.goal=Math.max(18,Math.min(82,x));act(p,'walk',20)}
+function move(p,x){if(p.pair){let {a,b,ay,by}=p.pair;a.y=ay;b.y=by;a.pair=b.pair=null;act(a,'idle');act(b,'idle')}p.goal=Math.max(18,Math.min(82,x));act(p,'walk',20)}
 scene.onclick=e=>{
  const r=scene.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*100,y=(e.clientY-r.top)/r.height*100
  if(tool?.kind==='furn'){
@@ -86,7 +86,7 @@ function drawDecor(){
 function paint(p){
  const {el,id,action:a,age:u}=p,swim=id>=15&&id!==21&&id!==20
  let f=0,dy=0,s=''
- if(a==='walk')f=1+Math.floor(u*(id===4?2:6))%4
+ if(a==='walk')f=1+Math.floor(u*(id===4?2:swim?4:6))%4
  if(a==='sleep'){f=5;s='💤';dy=Math.sin(u*2)*1.4}
  if(a==='play'){f=p.toy?7:u%1<.65?6:0;s=['','🫧','🎈'][p.toy||0];dy=-Math.abs(Math.sin(u*3.14))*5}
  if(a==='happy'){f=7;dy=-Math.abs(Math.sin(u*5))*16}
@@ -106,7 +106,7 @@ function update(p,dt){
  p.food-=dt*.74;p.energy=Math.min(100,p.energy+dt*(a==='sleep'?10:-.85));p.mood-=dt*.6
  if(a==='walk'){
   let delta=p.goal-p.x;p.flip=delta>0
-  let step=dt*([4,5,19].includes(p.id)?2.7:7)
+  let step=dt*([4,5,19].includes(p.id)?3.5:7)
   p.x+=Math.sign(delta)*Math.min(step,Math.abs(delta))
   if(Math.abs(delta)<=step){
    act(p,'idle',2+rand(4))
