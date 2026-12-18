@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>食光生態園 · 雲上的小日子</title>
+<link rel="stylesheet" href="style.css">
+<main id="world"><div id="scene"><div id="decor"></div><div id="pets"></div></div><div id="shade"></div><div id="sky"></div></main>
+<header><button id="title" onclick="mapPanel()"><small>食 光 生 態 園</small><strong id="place"></strong></button>
+<button id="weather" onclick="settings()"></button><button onclick="zoom()" id="lens">＋ 近看</button></header>
+<footer><output id="note" aria-live="polite"></output>
+<nav><button onclick="mapPanel()"><i aria-hidden="true">🗺️</i>地圖</button><button onclick="bag(1)"><i aria-hidden="true">🍓</i>餵食</button><button onclick="book()"><i aria-hidden="true">📖</i>圖鑑</button><button onclick="home()"><i aria-hidden="true">🏝️</i>我的島</button><button onclick="bag(0)"><i aria-hidden="true">🎒</i>背包</button></nav></footer>
+<dialog id="panel"><button id="close" onclick="panel.close()" aria-label="關閉">×</button><section id="content"></section></dialog>
+<input type="file" id="restore" accept=".json" hidden>
+<script src="app.js"></script></html>
+

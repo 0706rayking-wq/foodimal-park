@@ -1,0 +1,203 @@
+const names="泡芙暴龍 葡萄綿羊 巧克力小鹿 杯子蛋糕小兔 草莓蛋糕捲蝸牛 漢堡烏龜 鑫鑫腸小雞 爆米花豬 玉米螳螂 番茄乳牛 果凍青蛙 蘋果小蛇 鳳梨鱷魚 地瓜螃蟹 甜筒寄居蟹 馬卡龍金魚 糖果粉紅鯊 披薩魟魚 火龍果章魚 金針菇花園鰻 提拉米蘇海豹 鮭魚壽司北極熊 大白菜翻車魚 可樂鯨魚 咖啡水母".split(" ")
+const bios="聞到草莓就忘了生氣，嘴角還掛著卡士達。 害羞時縮進葡萄裡，只露出兩顆眼睛。 最怕角上的巧克力曬融，午睡總挑樹蔭。 聽到紙杯沙沙響，長耳朵就豎起來。 沿著奶油小徑慢慢爬，從不急著回家。 走到一半就睡著，醒來背上常多了乘客。 喜歡排隊，常跟著漢堡烏龜去散步。 興奮時打個噴嚏，就爆出一朵玉米花。 站在玉米田裡，連朋友也找不到牠。 尾巴輕輕一甩，就能把午後的蒼蠅趕走。 雨點落下時，最愛和池塘比誰彈得高。 把身子繞回果核，假裝是一顆完整的蘋果。 看起來很威風，卻怕弄亂頭頂的葉子。 倒著挖洞，偶爾會把自己埋住。 把撿到的小貝殼藏在甜筒深處。 每天對著水面整理尾鰭。 有一口尖牙，卻只想輕輕蹭你的手。 順著海流滑翔，偶爾翻面曬曬餅皮。 八條腕足各有主意，玩球時總搶成一團。 風一吹就一起搖頭，從不落單。 翻個身就能在雪地印出可可色的圓圈。 背著鮭魚片滑過冰面，總忘記煞車。 隨波漂流，遠看像一片迷路的菜葉。 心情好時，頭頂會噴出一串汽水泡。 夜裡沿著月光漂浮，留下淡淡咖啡香。".split(" ")
+const islands="甜點森林 豐收牧場 果香沼澤 糖果珊瑚海 奶霜極地 我的島嶼".split(" ")
+const foods=['🍓 草莓','🍎 蘋果','🌽 玉米','🍇 葡萄'],fav=[0,3,1,0,0,1,2,2,2,1,3,1,1,2,0,0,3,2,1,2,0,1,2,3,0]
+const toys=['🔴 小皮球','🫧 泡泡機','🎈 氣球'],furn=['🌷','🌲','⛲','🪑','🏡','🍄','🛝','🪴']
+const key='foodimal-v1', portrait=matchMedia('(orientation:portrait)'),rand=n=>Math.floor(Math.random()*n)
+let state={bond:Array(25).fill(0),seen:[],house:[],items:[],stock:[8,8,8,8],eco:matchMedia('(prefers-reduced-motion:reduce)').matches,climate:0,area:0,theme:5}
+try{Object.assign(state,JSON.parse(localStorage.getItem(key)||'{}'))}catch{}
+function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{note.textContent='無法儲存，請到設定匯出進度'}}
+let group=[],near=false,tool=null,chosen=0,night=false,rain=0,t=0,last=0,elapsed=0,eventTime=22
+const msg=s=>note.textContent=s
+const btn=(label,fn,on=false)=>'<button class="'+(on?'on':'')+'" onclick="'+fn+'">'+label+'</button>'
+const grid=arr=>'<div class="grid">'+arr.join('')+'</div>'
+function show(h,body){content.innerHTML='<h2>'+h+'</h2>'+body;if(!panel.open)panel.showModal();panel.scrollTop=0}
+const icon=i=>'<img alt="" src="t'+i+'.webp">'
+const pic=i=>i?'b'+i+'.webp':portrait.matches?'tall.webp':'wide.webp'
+function layout(){
+ let bg=state.area===5?state.theme:state.area
+ scene.classList.toggle('square',!!bg)
+ world.style.setProperty('--view','url('+pic(bg)+')');world.classList.toggle('squareView',!!bg);scene.style.backgroundImage='url('+pic(bg)+')'
+ scene.style.transform=near?'scale(1.32)':''
+ lens.textContent=near?'－ 全景':'＋ 近看'
+}
+portrait.onchange=layout
+function zoom(){near=!near;layout()}
+function climate(){
+ const h=new Date().getHours()
+ night=h<6||h>=19
+ rain=state.climate||[1,1,2,1,3][(Math.floor(Date.now()/600000)+state.area)%5]
+ weather.textContent=['',night?'🌙':'☀️','🌧️','❄️'][rain]+(night?' 夜晚':h<9?' 清晨':h>=16?' 黃昏':' 白天')+' ⚙'
+ shade.style.background=night?'#34286950':h>=16?'#ff871625':rain===2?'#5581ae20':'transparent'
+ sky.innerHTML=state.eco?'':Array.from({length:rain>1?18:night?8:0},(_,i)=>'<b style="left:'+rand(100)+'%;animation-delay:-'+rand(50)/10+'s;animation-duration:'+(rain===2?1:6)+'s">'+(rain===2?'╱':rain===3?'❄':'✧')+'</b>').join('')
+}
+setInterval(()=>{if(!document.hidden)climate()},60000)
+function enter(k,all=false){
+ panel.close();state.area=k;tool=null;near=false;place.textContent=islands[k];layout();climate()
+ let ids=k===5?[...state.house]:Array.from({length:5},(_,i)=>5*k+i)
+ if(!all&&k!==5&&state.seen.includes(k*5))ids.splice(1+rand(4),1)
+ group=[];pets.replaceChildren();drawDecor()
+ let spots=[[50,56],[25,48],[75,48],[33,65],[68,65]]
+ if(portrait.matches)spots=[[50,54],[23,46],[77,46],[26,61],[74,61]]
+ ids.forEach((id,i)=>{
+  if(!state.seen.includes(id))state.seen.push(id)
+  let el=document.createElement('button');el.className='pet';el.setAttribute('aria-label',names[id])
+  let [x,y]=spots[i]
+  el.innerHTML='<span style="background-image:url(a'+id+'.webp)"></span><em></em>'
+  let p={id,el,x,y,base:x,goal:x+(i%2?5:-5),energy:55+rand(45),food:50+rand(50),mood:65,action:i?'idle':'walk',age:0,duration:2+rand(5),flip:false}
+  el.onclick=e=>{if(tool?.kind==="furn")return;e.stopPropagation();interact(p)}
+  pets.append(el);group.push(p);paint(p)
+ })
+ save();msg(ids.length?'點居民摸摸牠，點空地帶牠散步':'從圖鑑邀請五顆心的朋友入住')
+}
+function act(p,a,d=3){p.action=a;p.age=0;p.duration=d}
+function bond(p,d){state.bond[p.id]=Math.min(5,state.bond[p.id]+d);p.mood=100;save()}
+function interact(p){
+ if(p.pair){let {a,b,ay,by}=p.pair;a.y=ay;b.y=by;a.pair=b.pair=null;act(a,'idle');act(b,'idle')}
+ p.pending=null;chosen=p.id
+ if(tool?.kind==='furn')return msg('點空地擺設，點已放好的家具收回')
+ let n=names[p.id]
+ if(tool?.kind==='food'){
+  let f=tool.id;if(!state.stock[f]){tool=null;return msg('背包裡可以再採收')}
+  state.stock[f]--;p.food=100;bond(p,f===fav[p.id]?2:1);act(p,'eat',3)
+  p.snack=f;msg(n+'吃了'+foods[f]+(f===fav[p.id]?'，是最愛！':''))
+ }else if(tool?.kind==='toy'){
+  p.toy=tool.id;act(p,'play',4);bond(p,1);msg(n+'在玩'+toys[p.toy])
+ }else{
+  bond(p,1);act(p,'happy',2);msg(n+'　'+'♥'.repeat(state.bond[p.id])+(state.bond[p.id]===5?'　可入住我的島':''))
+ }
+ tool=null
+}
+function move(p,x){p.goal=Math.max(18,Math.min(82,x));act(p,'walk',20)}
+scene.onclick=e=>{
+ const r=scene.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*100,y=(e.clientY-r.top)/r.height*100
+ if(tool?.kind==='furn'){
+  if(state.items.length<12)state.items.push([tool.id,Math.max(10,Math.min(90,x)),Math.max(35,Math.min(70,y))])
+  tool=null;drawDecor();save();return msg('點家具即可收回')
+ }
+ let p=group.find(p=>p.id===chosen)||group[0];if(!p)return
+ if(tool){p=group.slice().sort((a,b)=>score(a,x)-score(b,x))[0];p.pending=tool;tool=null;move(p,x);msg(names[p.id]+'正在靠近');return}
+ p.pending=null;move(p,x);msg(names[p.id]+'出發了')
+}
+function score(p,x){return Math.abs(p.x-x)+(tool.kind==='food'?(p.food/10-(fav[p.id]===tool.id?12:0)):0)}
+function drawDecor(){
+ decor.innerHTML=state.area===5?state.items.map(([id,x,y],i)=>'<button class="item" style="left:'+x+'%;top:'+y+'%" onclick="event.stopPropagation();state.items.splice('+i+',1);drawDecor();save()">'+furn[id]+'</button>').join(''):''
+}
+function paint(p){
+ const {el,id,action:a,age:u}=p,swim=id>=15&&id!==21&&id!==20
+ let f=0,dy=0,s=''
+ if(a==='walk')f=1+Math.floor(u*(id===4?2:6))%4
+ if(a==='sleep'){f=5;s='💤';dy=Math.sin(u*2)*1.4}
+ if(a==='play'){f=p.toy?7:u%1<.65?6:0;s=['','🫧','🎈'][p.toy||0];dy=-Math.abs(Math.sin(u*3.14))*5}
+ if(a==='happy'){f=7;dy=-Math.abs(Math.sin(u*5))*16}
+ if(a==='eat'){f=p.snack?0:u%1.2<1?8:0;s=foods[p.snack||0].split(' ')[0];dy=Math.sin(u*10)*2}
+ if(id===4)dy=0
+ el.lastChild.style.transform=a==='eat'?'translate('+(p.flip?29:-29)+'%,'+(30+Math.sin(u*9)*5)+'%) scale('+(1-u/4)+')':''
+ if(swim)dy+=Math.sin(t*2+id)*5
+ el.style.left=p.x+'%';el.style.top=p.y+'%';el.style.zIndex=Math.round(p.y)
+ el.firstChild.style.backgroundPosition=(f%3)*50+'% '+Math.floor(f/3)*50+'%'
+ el.firstChild.style.transform='translateY('+dy+'px) scaleX('+(p.flip?-1:1)+')'
+ if(el.lastChild.textContent!==s)el.lastChild.textContent=s
+}
+
+function update(p,dt){
+ p.age+=dt
+ const a=p.action
+ p.food-=dt*.74;p.energy=Math.min(100,p.energy+dt*(a==='sleep'?10:-.85));p.mood-=dt*.6
+ if(a==='walk'){
+  let delta=p.goal-p.x;p.flip=delta>0
+  let step=dt*([4,5,19].includes(p.id)?2.7:7)
+  p.x+=Math.sign(delta)*Math.min(step,Math.abs(delta))
+  if(Math.abs(delta)<=step){
+   act(p,'idle',2+rand(4))
+   if(p.pending){let old=tool;tool=p.pending;p.pending=null;interact(p);tool=old}
+  }
+ }else if(p.age>p.duration){
+  if(a!=='idle')act(p,'idle',1+rand(4))
+  else if(p.food<25){p.food=95;p.snack=fav[p.id];act(p,'eat')}
+  else if(p.energy<24||rand(night?5:13)===0){p.energy=30;act(p,'sleep',7)}
+  else if(p.mood<35||rand(p.id===10&&rain===2?2:6)===0){p.mood=90;p.toy=0;act(p,'play')}
+  else move(p,p.base+rand(15)-7)
+ }
+ paint(p)
+}
+function social(){
+ let pairs=[[0,1,'泡芙暴龍追著葡萄綿羊跑！'],[2,3,'小鹿和小兔約好一起午睡。'],[5,6,'小雞搭上烏龜便車！'],[7,6,'小雞跑去撿爆米花！'],[10,11,'青蛙和小蛇玩捉迷藏。'],[23,24,'可樂泡泡把水母托起來了！']]
+ let options=pairs.map(([i,j,s])=>[group.find(p=>p.id===i),group.find(p=>p.id===j),s]).filter(([a,b])=>a&&b)
+ if(!options.length&&group.length>1)options=[[group[0],group[1],'一起玩球吧！']]
+ if(!options.length||tool)return
+ let [a,b,s]=options[rand(options.length)]
+ if(a.pending||b.pending||[a,b].some(p=>!['walk','idle'].includes(p.action)))return
+ msg(s)
+ let start=t,ay=a.y,by=b.y
+ for(let p of [a,b])act(p,a.id===2?'sleep':a.id===0?'walk':a.id===7?'eat':'happy',6)
+ let obj={a,b,start,ay,by}
+ a.pair=b.pair=obj
+}
+function paired(p){
+ let {a,b,start,ay,by}=p.pair,u=t-start
+ if(u>=5){a.y=ay;b.y=by;for(let q of [a,b]){q.pair=null;act(q,'idle',1)}return}
+ let x=40+u*4
+ p.age=u;p.flip=p===a;p.x=p===a?x:x+16;p.y=56
+ if(a.id===5){a.action='walk';b.action='idle';b.x=x;b.y=56-100*a.el.offsetWidth/scene.clientHeight*.45}
+ if(a.id===2)b.action='sleep';if(a.id===23)b.y=53-8*Math.sin(u*.63)
+ if(a.id===10)b.action=u%2<1?'sleep':'happy'
+ if(a.id===7)b.action='eat'
+ paint(p)
+}
+function loop(now){
+ if(!document.hidden&&!panel.open){
+ let dt=Math.min(.2,(now-last)/1000);t+=dt
+ for(let p of group)p.pair?paired(p):update(p,dt)
+ if(t>eventTime){social();eventTime=t+22+rand(12)}
+ }
+ last=now;setTimeout(()=>loop(performance.now()),document.hidden||panel.open?350:state.eco?125:40)
+}
+function mapPanel(){
+ show('雲上群島',grid(islands.map((s,i)=>btn('<img class="isle" src="'+pic(i)+'">'+s,'enter('+i+')',state.area===i)))+btn('召集本島居民','enter(state.area,true)')+'<p>再次造訪，可能有朋友外出散步。</p>')
+}
+function bag(food){
+ let html=grid(foods.map((s,i)=>btn(s+' × '+state.stock[i],'pick(0,'+i+')')))+btn('採收果籃','harvest()')
+ if(!food)html+='<h3>一起玩</h3>'+toys.map((s,i)=>btn(s,'pick(1,'+i+')')).join('')+'<p>到我的島嶼，可以擺放家具。</p>'+btn('去布置','home()')
+ show(food?'選一份點心':'我的背包',html)
+}
+function harvest(){state.stock=state.stock.map(n=>Math.min(20,n+4));save();bag(0)}
+function pick(k,i){
+ if(!k&&!state.stock[i])return harvest()
+ if(k===2&&state.items.length>=12)return alert('島上已有 12 件家具，請先收回一件。')
+ tool={kind:['food','toy','furn'][k],id:i};panel.close()
+ msg([foods,toys,furn][k][i]+(k===2?' · 點空地擺放':' · 點居民或空地'))
+}
+function book(){
+ show('生物圖鑑 · '+state.seen.length+'/25',grid(names.map((s,i)=>state.seen.includes(i)?btn(icon(i)+s+'<br>♥ '+state.bond[i],'detail('+i+')'):btn('？<br>'+islands[Math.floor(i/5)],'enter('+Math.floor(i/5)+',true)'))))
+}
+function detail(i){
+ let p=group.find(q=>q.id===i)
+ show(names[i],icon(i)+'<p>№ '+String(i+1).padStart(3,'0')+' · '+islands[Math.floor(i/5)]+' · 最愛'+foods[fav[i]]+'</p><p>'+bios[i]+'</p>'+(p?'<p>飽足 '+Math.round(p.food)+'　體力 '+Math.round(p.energy)+'　心情 '+Math.round(p.mood)+'</p>':'')+'<p>'+'♥'.repeat(state.bond[i])+'♡'.repeat(5-state.bond[i])+'</p>'+btn('回圖鑑','book()')+(state.bond[i]===5?btn(state.house.includes(i)?'送回家鄉':'邀請入住','invite('+i+')',true):'<p>集滿五顆心，可邀請入住。</p>'))
+}
+function invite(i){
+ if(state.house.includes(i))state.house=state.house.filter(x=>x!==i)
+ else if(state.house.length<5)state.house.push(i)
+ else return alert('島上住滿了，請先送一位朋友回家。')
+ enter(5);home()
+}
+function home(){
+ if(state.area!==5)enter(5)
+ show('我的島嶼 · '+state.house.length+'/5',btn('回到島上','panel.close()',true)+btn('從圖鑑邀請','book()')+grid(state.house.map(i=>btn(icon(i)+'送回家鄉','invite('+i+')')))+'<h3>家具 · '+state.items.length+'/12</h3>'+furn.map((s,i)=>btn(s,'pick(2,'+i+')')).join('')+'<p>點島上家具就能收回。</p><h3>更換地景</h3>'+islands.map((s,i)=>btn(s,'theme('+i+')',i===state.theme)).join(''))
+}
+function theme(i){state.theme=i;save();layout();home()}
+function settings(){
+ show('園區設定',btn('省電模式 '+(state.eco?'開':'關'),'toggleEco()',state.eco)+'<h3>島上天氣</h3>'+['自動','晴天','下雨','下雪'].map((s,i)=>btn(s,'setRain('+i+')',state.climate===i)).join('')+'<p>跟著裝置時間變換日夜。自動天氣每十分鐘變化。省電時關閉粒子。</p><h3>搬家手冊</h3><p>進度存在此瀏覽器，換裝置請先匯出。</p>'+btn('匯出存檔','backup()')+btn('匯入存檔','restore.click()'))
+}
+function toggleEco(){state.eco=!state.eco;save();climate();settings()}
+function setRain(i){state.climate=i;save();climate();settings()}
+function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state)],{type:'application/json'}));a.download='食光生態園.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+restore.onchange=async()=>{
+ try{
+ let f=restore.files[0];if(!f||f.size>20000)throw Error()
+ let v=JSON.parse(await f.text()),ok=(x,n)=>Number.isInteger(x)&&x>=0&&x<=n
+ if(!ok(v.area,5)||!ok(v.theme,5)||!ok(v.climate,3)||typeof v.eco!=='boolean'||v.stock.length!==4||!v.stock.every(x=>ok(x,20))||v.bond.length!==25||!v.bond.every(x=>ok(x,5))||v.seen.length>25||!v.seen.every(x=>ok(x,24))||v.house.length>5||!v.house.every(x=>ok(x,24))||v.items.length>12||!v.items.every(([i,x,y])=>ok(i,7)&&Number.isFinite(x)&&Number.isFinite(y)))throw Error()
+ if(confirm('要用這份存檔覆蓋目前進度嗎？')){state=v;enter(v.area,true)}
+ }catch{alert('無法讀取這份存檔。')}finally{restore.value=''}
+}
+enter(state.area,true);loop(performance.now())
