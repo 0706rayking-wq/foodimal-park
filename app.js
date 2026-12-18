@@ -40,7 +40,8 @@ function enter(k,all=false,dive=false){
  diveBtn.hidden=!mixed
  diveBtn.textContent=deep?'回到岸上':'潛入海中'
  if(mixed)ids=ids.filter(i=>aquatic(i)===deep)
- if(k!==3&&!all&&ids.length===5&&k!==5&&state.seen.includes(k*5))ids.splice(1+rand(4),1)
+ if(k===2)ids=[11,10,12,13,14]
+ if(k!==2&&k!==3&&!all&&ids.length===5&&k!==5&&state.seen.includes(k*5))ids.splice(1+rand(4),1)
  layout();climate()
  group=[];pets.replaceChildren();drawDecor()
  let spots=[[50,56],[25,48],[75,48],[33,65],[68,65]]
@@ -94,6 +95,18 @@ function drawDecor(){
 function paint(p){
  const {el,id,action:a,age:u}=p,swim=id>=15&&id!==21&&id!==20
  let f=0,dy=0,s=''
+ if(id===24){
+  const floating=a==='walk'||a==='idle'
+  if(el.classList.contains('floating')!==floating)el.classList.toggle('floating',floating)
+  if(floating){
+   const phase=t*2*Math.PI/4.32,frame=Math.floor(t/.12)%36
+   el.style.left=p.x+'%';el.style.top=p.y+'%';el.style.zIndex=Math.round(p.y)
+   el.firstChild.style.backgroundPosition=(frame%6*20)+'% '+(Math.floor(frame/6)*20)+'%'
+   el.firstChild.style.transform='translate('+6*Math.sin(phase)+'%,'+15*Math.sin(phase)+'%)'
+   el.lastChild.textContent=''
+   return
+  }
+ }
  if(a==='walk')f=1+Math.floor(u*(id===4?2:swim?4:6))%4
  if(a==='walk'||a==='idle'){
   if(id===17) f=1+Math.floor(t*2.5)%4
@@ -125,7 +138,7 @@ function update(p,dt){
  p.food-=dt*.74;p.energy=Math.min(100,p.energy+dt*(a==='sleep'?10:-.85));p.mood-=dt*.6
  if(a==='walk'&&p.id!==19){
   let delta=p.goal-p.x;if(Math.abs(delta)>.01)p.flip=delta>0
-  let step=dt*(p.id===18?2.4: p.id===17?8.4:[4,5,19].includes(p.id)?3.5:7)
+  let step=dt*(p.id===24?2:p.id===18?2.4: p.id===17?8.4:[4,5,19].includes(p.id)?3.5:7)
   p.x+=Math.sign(delta)*Math.min(step,Math.abs(delta))
   let rise=deep?(p.dest??p.depth)-p.y:0;
   if(p.id===17||p.id===18)step*=.76
@@ -138,6 +151,7 @@ function update(p,dt){
   else if(p.food<25){p.food=95;p.snack=fav[p.id];act(p,'eat')}
   else if(p.energy<24||rand(13)===0){p.energy=30;act(p,'sleep',7)}
   else if(p.mood<35||rand(p.id===10&&rain===2?2:6)===0){p.mood=90;p.toy=0;act(p,'play')}
+  else if(p.id===24)move(p,48+rand(25),p.y>47?34:61)
   else if(p.id===18)move(p,28+rand(44),37+rand(29))
   else move(p,deep?(p.x<50?58+rand(23):20+rand(23)):p.base+rand(15)-7)
  }
@@ -222,5 +236,6 @@ restore.onchange=async()=>{
  if(confirm('要用這份存檔覆蓋目前進度嗎？')){state=v;enter(v.area,true)}
  }catch{alert('無法讀取這份存檔。')}finally{restore.value=''}
 }
-if(location.hash==='#reef')enter(3,true);else if(location.hash==='#polar')enter(4,true,true);else enter(state.area,true);loop(performance.now())
+if(location.hash==='#apple')enter(2,true);else if(location.hash==='#reef')enter(3,true);else if(location.hash==='#polar')enter(4,true,true);else enter(state.area,true);loop(performance.now())
 
+window.addEventListener('hashchange',()=>{if(location.hash==='#apple')enter(2,true);if(location.hash==='#polar')enter(4,true,true);if(location.hash==='#reef')enter(3,true)})

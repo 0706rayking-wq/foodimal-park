@@ -29,3 +29,5 @@ h2{font-family:serif;margin:6px 0 16px}p{font-weight:500;line-height:1.65;font-s
 .eel:after{content:'';position:absolute;bottom:11%;height:8%;left:16%;width:52%;background:#eed29d;border-radius:50%;box-shadow:0 -2px 3px #a0653e60}
 .ocean+header~footer output{position:fixed;top:max(97px,calc(env(safe-area-inset-top) + 85px));font-size:13px;max-width:66vw;left:3%}
 @media(max-height:540px){.ocean+header~footer output{top:8px;left:50%;transform:translateX(-50%);max-width:38vw}.ocean .eel{top:81%!important}}
+
+.pet.floating span{background-image:url(float.webp)!important;background-size:600% 600%}
