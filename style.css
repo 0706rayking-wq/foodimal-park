@@ -31,3 +31,18 @@ h2{font-family:serif;margin:6px 0 16px}p{font-weight:500;line-height:1.65;font-s
 @media(max-height:540px){.ocean+header~footer output{top:8px;left:50%;transform:translateX(-50%);max-width:38vw}.ocean .eel{top:81%!important}}
 
 .pet.floating span{background-image:url(float.webp)!important;background-size:600% 600%}
+.art{display:inline-block;width:1.65em;aspect-ratio:1;vertical-align:middle;background-size:300% 300%;background-repeat:no-repeat;pointer-events:none;flex:none}
+nav .art{display:block;width:clamp(38px,6vw,55px);margin:0 auto 3px}
+nav,dialog,header button,output,#diveBtn,dialog button:not(.on){background-color:#fff9e9;background-image:url(grain.webp),radial-gradient(ellipse at top,#fffef8aa 35%,#f9dda565);border:1px solid #d9b77c;box-shadow:inset 0 0 0 3px #fff9e6bb,0 3px 0 #b6814955,0 6px 14px #8753151f;border-radius:22px 19px 23px 18px / 19px 23px 18px 24px}
+nav{padding:7px 10px}nav button{font-weight:700;letter-spacing:1px}nav button+button{border-left:1px dashed #dabb8b;border-radius:0}nav button:hover .art{transform:translateY(-2px)}
+#weather,#lens{padding:6px 10px}#weather .art,#lens .art{margin-right:3px}#weather .art24{margin:0 0 0 4px;width:1.35em}
+dialog h2 .art{width:30px;margin-right:7px}dialog h2{color:#725132;padding-right:18px}
+dialog button:hover:not(.on){background-color:#ffe1a5}dialog button:not(.on):focus-visible{outline:3px solid #839b68}
+.grid button>.art:first-child{display:block;width:54px;margin:auto}
+.art26{width:1.15em} .pet em .art{width:1.35em}
+.furniture{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.furniture button{padding:5px 1px 8px;margin:0;font-size:13px;min-width:0}.furniture .art{display:block;width:100%;max-width:76px;margin:auto}
+#decor .item{width:clamp(54px,12vmin,135px);background:radial-gradient(ellipse 34% 6% at 50% 90%,#78421b40,transparent)}.item .art{display:block;width:100%;filter:drop-shadow(0 2px 1px #73450e20)}#decor .item:has(.art10,.art13){width:clamp(82px,19vmin,175px)}
+@media(max-width:420px){#weather,#lens{padding:5px 7px;font-size:13px}#title strong{font-size:19px}#title{padding:7px 8px}nav{padding:6px}nav button{font-size:13px}}
+@media(max-height:520px){nav .art{width:30px}nav{padding:2px 6px}}
+.pet,.pet:hover{width:max(48px,calc(min(19vw,23vh) * var(--body)));min-height:48px}
+@media(orientation:portrait){.pet,.pet:hover{width:max(48px,calc(min(28vw,17vh) * var(--body)))}}
