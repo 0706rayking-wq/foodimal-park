@@ -68,7 +68,7 @@ function enter(k,all=false,dive=false){
   el.innerHTML='<span style="background-image:url(a'+id+'.webp?v=6)"></span><em></em>'
   let p={id,el,x,y,base:x,depth:y,goal:x+(i%2?5:-5),energy:55+rand(45),food:50+rand(50),mood:65,action:id===19||i&&!deep?'idle':'walk',age:0,duration:2+rand(5),flip:false}
   el.onclick=e=>{if(tool?.kind==="furn")return;e.stopPropagation();interact(p)}
-  pets.append(el);group.push(p);paint(p)
+  pets.append(el);group.push(p);measureDecor();paint(p)
  })
  save();msg(deep?'點水中任一處，帶牠游過去':ids.length?'點居民摸摸牠，點空地帶牠散步':'從圖鑑邀請五顆心的朋友入住')
 }
@@ -94,16 +94,76 @@ function move(p,x,y){if(p.id===19){if(p.pending){let old=tool;tool=p.pending;int
 scene.onclick=e=>{
  const r=scene.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*100,y=(e.clientY-r.top)/r.height*100
  if(tool?.kind==='furn'){
-  if(state.items.length<12)state.items.push([tool.id,Math.max(10,Math.min(90,x)),Math.max(35,Math.min(70,y))])
-  tool=null;drawDecor();save();return msg('點家具即可收回')
+  if(!placeItem(tool.id,x,y)){tool=null;return msg('空間不足，請先收回一件家具')}
+  tool=null;return msg('點家具即可收回')
  }
  let p=group.find(p=>p.id===chosen)||group[0];if(!p)return
  if(tool){p=group.slice().sort((a,b)=>score(a,x)-score(b,x))[0];p.pending=tool;tool=null;move(p,x,y);msg(names[p.id]+'正在靠近');return}
  p.pending=null;move(p,x,y);msg(p.id===19?'花園鰻縮回沙洞裡了':names[p.id]+'出發了')
 }
 function score(p,x){return Math.abs(p.x-x)+(tool.kind==='food'?(p.food/10-(fav[p.id]===tool.id?12:0)):0)}
+
+let obstacles=[]
+function depthIndex(y){return Math.round(y*100)}
+function measureDecor(){
+ const w=scene.clientWidth,h=scene.clientHeight
+ obstacles=Array.from(decor.children,(node,i)=>{
+  const [,x,y]=state.items[i],size=node.offsetWidth
+  return {x,y,w:100*size/w,h:100*size/h}
+ })
+ for(const p of group){
+  p.fw=100*p.el.offsetWidth/w;p.fh=100*p.el.offsetHeight/h
+ }
+}
+new ResizeObserver(measureDecor).observe(scene)
 function drawDecor(){
- decor.innerHTML=state.area===5&&!deep?state.items.map(([id,x,y],i)=>'<button class="item" aria-label="收回'+labels[id]+'" style="left:'+x+'%;top:'+y+'%" onclick="event.stopPropagation();state.items.splice('+i+',1);drawDecor();save()">'+art(9+id)+'</button>').join(''):''
+ decor.replaceChildren()
+ if(state.area===5&&!deep)state.items.forEach(([id,x,y],i)=>{
+  const node=document.createElement('button')
+  node.className='item';node.setAttribute('aria-label','收回'+labels[id])
+  Object.assign(node.style,{left:x+'%',top:y+'%',zIndex:depthIndex(y)})
+  node.innerHTML=art(9+id)
+  node.onclick=e=>{
+   if(tool?.kind==='furn')return
+   e.stopPropagation();state.items.splice(i,1);drawDecor();save();msg('已收回'+labels[id])
+  }
+  decor.append(node)
+ })
+ measureDecor()
+}
+function placeItem(id,x,y){
+ if(state.items.length>=12)return
+ const probe=document.createElement('button')
+ probe.className='item';probe.innerHTML=art(9+id);decor.append(probe)
+ const w=100*probe.offsetWidth/scene.clientWidth,h=100*probe.offsetHeight/scene.clientHeight
+ probe.remove()
+ const margin=Math.max(portrait.matches?11:6, (100-100/1.32)/2*(near?1:0))+w*.45
+ let best=null,cost=Infinity
+ for(let b=43;b<=67;b+=1)for(let a=Math.ceil(margin);a<=100-margin;a++){
+  const d=(x-a)**2+1.2*(y-b)**2
+  if(d>=cost)continue
+  if(obstacles.some(o=>Math.abs(o.x-a)<.46*(w+o.w)&&b>o.y-o.h*.78&&b<o.y+h*.78))continue
+  if(group.some(p=>Math.abs(p.x-a)<.43*(w+p.fw)&&b>p.drawY-p.fh*.78&&b<p.drawY+h*.83))continue
+  best=[id,a,b];cost=d
+ }
+ if(!best)return false
+ state.items.push(best);drawDecor();save();return true
+}
+// Offset the rendered walking lane near a footprint, including during social actions.
+function ground(p){
+ let y=p.y
+ for(const o of obstacles){
+  const distance=Math.abs(o.x-p.x)/(.38*(o.w+p.fw))
+  if(distance>=1.55)continue
+  const shift=Math.min(1,(1.55-distance)/.55)
+  const gap=Math.min(7,.14*(o.h+p.fh))
+  const front=o.y+gap
+  if(p.y>=o.y-gap && p.y<front && front<=70)
+   y=Math.max(y,p.y+(front-p.y)*shift)
+  else if(front>70 && p.y>o.y-gap)
+   y=Math.min(y,p.y+(o.y-gap-p.y)*shift)
+ }
+ return y
 }
 function paint(p){
  const {el,id,action:a,age:u}=p,swim=id>=15&&id!==21&&id!==20
@@ -113,7 +173,7 @@ function paint(p){
   if(el.classList.contains('floating')!==floating)el.classList.toggle('floating',floating)
   if(floating){
    const phase=t*2*Math.PI/4.32,frame=Math.floor(t/.12)%36
-   el.style.left=p.x+'%';el.style.top=p.y+'%';el.style.zIndex=Math.round(p.y)
+   el.style.left=p.x+'%';p.drawY=ground(p);el.style.top=p.drawY+'%';el.style.zIndex=depthIndex(p.drawY)
    el.firstChild.style.backgroundPosition=(frame%6*20)+'% '+(Math.floor(frame/6)*20)+'%'
    el.firstChild.style.transform='translate('+6*Math.sin(phase)+'%,'+15*Math.sin(phase)+'%)'
    el.lastChild.textContent='';el.lastChild.dataset.mark=''
@@ -138,7 +198,7 @@ function paint(p){
  }else if(id===18)dy+=Math.sin(t*1.78)*15
  else if(id===17)dy+=Math.sin(t*1.25)*10
  else if(swim)dy+=Math.sin(t*1.4+id)*7
- el.style.left=p.x+'%';el.style.top=p.y+'%';el.style.zIndex=Math.round(p.y)
+ el.style.left=p.x+'%';p.drawY=ground(p);el.style.top=p.drawY+'%';el.style.zIndex=depthIndex(p.drawY)
  el.firstChild.style.backgroundPosition=(f%3)*50+'% '+Math.floor(f/3)*50+'%'
  if(id===18)el.firstChild.style.transform='translate('+Math.sin(t*.95)*8+'px,'+dy+'px)'
  else if(id!==19)el.firstChild.style.transform='translateY('+dy+'px) scaleX('+(p.flip?-1:1)+')'
@@ -231,9 +291,13 @@ function invite(i){
  else return alert('島上住滿了，請先送一位朋友回家。')
  enter(5,true,aquatic(i));home()
 }
+function storedItems(){
+ return state.items.length?'<details><summary>收回已擺放的家具</summary>'+state.items.map(([id],i)=>btn(furn[id]+' 收回'+labels[id]+' '+(i+1),'collectItem('+i+')')).join('')+'</details>':''
+}
+function collectItem(i){state.items.splice(i,1);drawDecor();save();home()}
 function home(){
  if(state.area!==5)enter(5)
- show('我的島嶼 · '+state.house.length+'/5',btn('回到島上','panel.close()',true)+btn('從圖鑑邀請','book()')+grid(state.house.map(i=>btn(icon(i)+'送回家鄉','invite('+i+')')))+'<h3>家具 · '+state.items.length+'/12</h3>'+'<div class="furniture">'+furn.map((s,i)=>btn(s+labels[i],'pick(2,'+i+')')).join('')+'</div>'+'<p>點島上家具就能收回。</p><h3>更換地景</h3>'+islands.map((s,i)=>btn(s,'theme('+i+')',i===state.theme)).join(''))
+ show('我的島嶼 · '+state.house.length+'/5',btn('回到島上','panel.close()',true)+btn('從圖鑑邀請','book()')+grid(state.house.map(i=>btn(icon(i)+'送回家鄉','invite('+i+')')))+'<h3>家具 · '+state.items.length+'/12</h3>'+'<div class="furniture">'+furn.map((s,i)=>btn(s+labels[i],'pick(2,'+i+')')).join('')+'</div>'+'<p>點島上家具就能收回。</p>'+storedItems()+'<h3>更換地景</h3>'+islands.map((s,i)=>btn(s,'theme('+i+')',i===state.theme)).join(''))
 }
 function theme(i){if(i===3)return alert('邀請海洋居民後，會自動開放海中區域。');state.theme=i;save();layout();home()}
 function settings(){
