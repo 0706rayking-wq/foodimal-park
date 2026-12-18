@@ -12,7 +12,7 @@ const msg=s=>note.textContent=s
 const btn=(label,fn,on=false)=>'<button class="'+(on?'on':'')+'" onclick="'+fn+'">'+label+'</button>'
 const grid=arr=>'<div class="grid">'+arr.join('')+'</div>'
 function show(h,body){content.innerHTML='<h2>'+h+'</h2>'+body;if(!panel.open)panel.showModal();panel.scrollTop=0}
-const icon=i=>'<img alt="" src="t'+i+'.webp?v=4">'
+const icon=i=>'<img alt="" src="t'+i+'.webp?v=6">'
 const pic=i=>i===3?'reef.webp':i?'b'+i+'.webp':portrait.matches?'tall.webp':'wide.webp'
 const aquatic=id=>id>=15&&id!==20&&id!==21
 let deep=false,diving=false
@@ -52,7 +52,7 @@ function enter(k,all=false,dive=false){
   if(!state.seen.includes(id))state.seen.push(id)
   let el=document.createElement('button');el.className='pet';el.setAttribute('aria-label',names[id])
   let [x,y]=spots[i];if(id===19){x=portrait.matches?55:60;y=80;el.classList.add('eel')}
-  el.innerHTML='<span style="background-image:url(a'+id+'.webp?v=4)"></span><em></em>'
+  el.innerHTML='<span style="background-image:url(a'+id+'.webp?v=6)"></span><em></em>'
   let p={id,el,x,y,base:x,depth:y,goal:x+(i%2?5:-5),energy:55+rand(45),food:50+rand(50),mood:65,action:id===19||i&&!deep?'idle':'walk',age:0,duration:2+rand(5),flip:false}
   el.onclick=e=>{if(tool?.kind==="furn")return;e.stopPropagation();interact(p)}
   pets.append(el);group.push(p);paint(p)
