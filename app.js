@@ -1,5 +1,5 @@
 const names="泡芙暴龍 葡萄綿羊 巧克力小鹿 杯子蛋糕小兔 草莓蛋糕捲蝸牛 漢堡烏龜 鑫鑫腸小雞 爆米花豬 玉米螳螂 番茄乳牛 果凍青蛙 蘋果小蛇 鳳梨鱷魚 地瓜螃蟹 甜筒寄居蟹 馬卡龍金魚 糖果粉紅鯊 披薩魟魚 火龍果章魚 金針菇花園鰻 提拉米蘇海豹 鮭魚壽司北極熊 大白菜翻車魚 可樂鯨魚 咖啡水母".split(" ")
-const bios="聞到草莓就忘了生氣，嘴角還掛著卡士達。 害羞時縮進葡萄裡，只露出兩顆眼睛。 最怕角上的巧克力曬融，午睡總挑樹蔭。 聽到紙杯沙沙響，長耳朵就豎起來。 沿著奶油小徑慢慢爬，從不急著回家。 走到一半就睡著，醒來背上常多了乘客。 喜歡排隊，常跟著漢堡烏龜去散步。 興奮時打個噴嚏，就爆出一朵玉米花。 站在玉米田裡，連朋友也找不到牠。 尾巴輕輕一甩，就能把午後的蒼蠅趕走。 雨點落下時，最愛和池塘比誰彈得高。 把身子繞回果核，假裝是一顆完整的蘋果。 看起來很威風，卻怕弄亂頭頂的葉子。 倒著挖洞，偶爾會把自己埋住。 把撿到的小貝殼藏在甜筒深處。 每天對著水面整理尾鰭。 有一口尖牙，卻只想輕輕蹭你的手。 順著海流滑翔，偶爾翻面曬曬餅皮。 八條腕足各有主意，玩球時總搶成一團。 風一吹就一起搖頭，從不落單。 翻個身就能在雪地印出可可色的圓圈。 背著鮭魚片滑過冰面，總忘記煞車。 隨波漂流，遠看像一片迷路的菜葉。 心情好時，頭頂會噴出一串汽水泡。 夜裡沿著月光漂浮，留下淡淡咖啡香。".split(" ")
+const bios="聞到草莓就忘了生氣，嘴角還掛著卡士達。 害羞時縮進葡萄裡，只露出兩顆眼睛。 最怕角上的巧克力曬融，午睡總挑樹蔭。 聽到紙杯沙沙響，長耳朵就豎起來。 沿著奶油小徑慢慢爬，從不急著回家。 走到一半就睡著，醒來背上常多了乘客。 喜歡排隊，常跟著漢堡烏龜去散步。 興奮時打個噴嚏，就爆出一朵玉米花。 站在玉米田裡，連朋友也找不到牠。 尾巴輕輕一甩，就能把午後的蒼蠅趕走。 雨點落下時，最愛和池塘比誰彈得高。 把身子繞回果核，假裝是一顆完整的蘋果。 看起來很威風，卻怕弄亂頭頂的葉子。 倒著挖洞，偶爾會把自己埋住。 把撿到的小貝殼藏在甜筒深處。 每天對著水面整理尾鰭。 有一口尖牙，卻只想輕輕蹭你的手。 順著海流滑翔，偶爾翻面曬曬餅皮。 八條腕足各有主意，玩球時總搶成一團。 風一吹就一起搖頭，從不落單。 翻個身就能在雪地印出可可色的圓圈。 背著鮭魚片滑過冰面，總忘記煞車。 隨波漂流，遠看像一片迷路的菜葉。 心情好時，頭頂會噴出一串汽水泡。 沿著陽光漂浮，留下淡淡咖啡香。".split(" ")
 const islands="甜點森林 豐收牧場 果香沼澤 糖果珊瑚海 奶霜極地 我的島嶼".split(" ")
 const foods=['🍓 草莓','🍎 蘋果','🌽 玉米','🍇 葡萄'],fav=[0,3,1,0,0,1,2,2,2,1,3,1,1,2,0,0,3,2,1,2,0,1,2,3,0]
 const toys=['🔴 小皮球','🫧 泡泡機','🎈 氣球'],furn=['🌷','🌲','⛲','🪑','🏡','🍄','🛝','🪴']
@@ -7,12 +7,12 @@ const key='foodimal-v1', portrait=matchMedia('(orientation:portrait)'),rand=n=>M
 let state={bond:Array(25).fill(0),seen:[],house:[],items:[],stock:[8,8,8,8],eco:matchMedia('(prefers-reduced-motion:reduce)').matches,climate:0,area:0,theme:5}
 try{Object.assign(state,JSON.parse(localStorage.getItem(key)||'{}'))}catch{}
 function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{note.textContent='無法儲存，請到設定匯出進度'}}
-let group=[],near=false,tool=null,chosen=0,night=false,rain=0,t=0,last=0,elapsed=0,eventTime=22
+let group=[],near=false,tool=null,chosen=0,rain=0,t=0,last=0,elapsed=0,eventTime=22
 const msg=s=>note.textContent=s
 const btn=(label,fn,on=false)=>'<button class="'+(on?'on':'')+'" onclick="'+fn+'">'+label+'</button>'
 const grid=arr=>'<div class="grid">'+arr.join('')+'</div>'
 function show(h,body){content.innerHTML='<h2>'+h+'</h2>'+body;if(!panel.open)panel.showModal();panel.scrollTop=0}
-const icon=i=>'<img alt="" src="t'+i+'.webp?v=3">'
+const icon=i=>'<img alt="" src="t'+i+'.webp?v=4">'
 const pic=i=>i===3?'reef.webp':i?'b'+i+'.webp':portrait.matches?'tall.webp':'wide.webp'
 const aquatic=id=>id>=15&&id!==20&&id!==21
 let deep=false,diving=false
@@ -26,12 +26,9 @@ function layout(){
 portrait.onchange=layout
 function zoom(){near=!near;layout()}
 function climate(){
- const h=new Date().getHours()
- night=h<6||h>=19
  rain=state.climate||[1,1,2,1,3][(Math.floor(Date.now()/600000)+state.area)%5]
- weather.textContent=deep?'🫧 海中 ⚙':['',night?'🌙':'☀️','🌧️','❄️'][rain]+(night?' 夜晚':h<9?' 清晨':h>=16?' 黃昏':' 白天')+' ⚙'
- shade.style.background=night?'#34286950':h>=16?'#ff871625':rain===2?'#5581ae20':'transparent'
- sky.innerHTML=state.eco?'':deep?Array.from({length:12},(_,i)=>'<b style="left:'+rand(100)+'%;animation-delay:-'+rand(12)+'s;animation-duration:'+(7+rand(7))+'s"></b>').join(''):Array.from({length:rain>1?18:night?8:0},(_,i)=>'<b style="left:'+rand(100)+'%;animation-delay:-'+rand(50)/10+'s;animation-duration:'+(rain===2?1:6)+'s">'+(rain===2?'╱':rain===3?'❄':'✧')+'</b>').join('')
+ weather.textContent=deep?'🫧 海中 ⚙':['','☀️','🌧️','❄️'][rain]+' 白天 ⚙'
+ sky.innerHTML=state.eco?'':deep?Array.from({length:12},(_,i)=>'<b style="left:'+rand(100)+'%;animation-delay:-'+rand(12)+'s;animation-duration:'+(7+rand(7))+'s"></b>').join(''):Array.from({length:rain>1?18:0},(_,i)=>'<b style="left:'+rand(100)+'%;animation-delay:-'+rand(50)/10+'s;animation-duration:'+(rain===2?1:6)+'s">'+(rain===2?'╱':rain===3?'❄':'✧')+'</b>').join('')
 }
 setInterval(()=>{if(!document.hidden)climate()},60000)
 function enter(k,all=false,dive=false){
@@ -54,7 +51,7 @@ function enter(k,all=false,dive=false){
   if(!state.seen.includes(id))state.seen.push(id)
   let el=document.createElement('button');el.className='pet';el.setAttribute('aria-label',names[id])
   let [x,y]=spots[i];if(id===19){x=portrait.matches?55:60;y=80;el.classList.add('eel')}
-  el.innerHTML='<span style="background-image:url(a'+id+'.webp?v=2)"></span><em></em>'
+  el.innerHTML='<span style="background-image:url(a'+id+'.webp?v=4)"></span><em></em>'
   let p={id,el,x,y,base:x,depth:y,goal:x+(i%2?5:-5),energy:55+rand(45),food:50+rand(50),mood:65,action:id===19||i&&!deep?'idle':'walk',age:0,duration:2+rand(5),flip:false}
   el.onclick=e=>{if(tool?.kind==="furn")return;e.stopPropagation();interact(p)}
   pets.append(el);group.push(p);paint(p)
@@ -98,6 +95,10 @@ function paint(p){
  const {el,id,action:a,age:u}=p,swim=id>=15&&id!==21&&id!==20
  let f=0,dy=0,s=''
  if(a==='walk')f=1+Math.floor(u*(id===4?2:swim?4:6))%4
+ if(a==='walk'||a==='idle'){
+  if(id===17) f=1+Math.floor(t*2.5)%4
+  if(id===18) f=[1,0,2,3,2,0,4,1][Math.floor(t/.44)%8]
+ }
  if(a==='sleep'){f=5;s='💤';dy=Math.sin(u*2)*1.4}
  if(a==='play'){f=p.toy?7:u%1<.65?6:0;s=['','🫧','🎈'][p.toy||0];dy=-Math.abs(Math.sin(u*3.14))*5}
  if(a==='happy'){f=7;dy=-Math.abs(Math.sin(u*5))*16}
@@ -108,10 +109,13 @@ function paint(p){
  f=a==='play'?6:a==='eat'?(p.snack?0:8):a==='happy'?7:0
  dy=a==='sleep'?55:a==='peek'?45*Math.sin(u*Math.PI/3):a==='happy'?0:5+4*Math.sin(t*1.3)
  el.firstChild.style.transform='translateY('+dy+'%) rotate('+(Math.sin(t*1.3)*5)+'deg)'
- }else if(swim)dy+=Math.sin(t*1.4+id)*7
+ }else if(id===18)dy+=Math.sin(t*1.78)*15
+ else if(id===17)dy+=Math.sin(t*1.25)*10
+ else if(swim)dy+=Math.sin(t*1.4+id)*7
  el.style.left=p.x+'%';el.style.top=p.y+'%';el.style.zIndex=Math.round(p.y)
  el.firstChild.style.backgroundPosition=(f%3)*50+'% '+Math.floor(f/3)*50+'%'
- if(id!==19)el.firstChild.style.transform='translateY('+dy+'px) scaleX('+(p.flip?-1:1)+')'
+ if(id===18)el.firstChild.style.transform='translate('+Math.sin(t*.95)*8+'px,'+dy+'px)'
+ else if(id!==19)el.firstChild.style.transform='translateY('+dy+'px) scaleX('+(p.flip?-1:1)+')'
  if(el.lastChild.textContent!==s)el.lastChild.textContent=s
 }
 
@@ -120,18 +124,21 @@ function update(p,dt){
  const a=p.action
  p.food-=dt*.74;p.energy=Math.min(100,p.energy+dt*(a==='sleep'?10:-.85));p.mood-=dt*.6
  if(a==='walk'&&p.id!==19){
-  let delta=p.goal-p.x;p.flip=delta>0
-  let step=dt*([4,5,19].includes(p.id)?3.5:7)
+  let delta=p.goal-p.x;if(Math.abs(delta)>.01)p.flip=delta>0
+  let step=dt*(p.id===18?2.4: p.id===17?8.4:[4,5,19].includes(p.id)?3.5:7)
   p.x+=Math.sign(delta)*Math.min(step,Math.abs(delta))
-  let rise=deep?(p.dest??p.depth)-p.y:0;p.y+=Math.sign(rise)*Math.min(step,Math.abs(rise));if(Math.abs(delta)<=step&&Math.abs(rise)<=step){
+  let rise=deep?(p.dest??p.depth)-p.y:0;
+  if(p.id===17||p.id===18)step*=.76
+  p.y+=Math.sign(rise)*Math.min(step,Math.abs(rise));if(Math.abs(delta)<=step&&Math.abs(rise)<=step){
    act(p,'idle',deep?1:2+rand(4))
    if(p.pending){let old=tool;tool=p.pending;p.pending=null;interact(p);tool=old}
   }
  }else if(p.age>p.duration){
   if(a!=='idle')act(p,'idle',1+rand(4))
   else if(p.food<25){p.food=95;p.snack=fav[p.id];act(p,'eat')}
-  else if(p.energy<24||rand(night?5:13)===0){p.energy=30;act(p,'sleep',7)}
+  else if(p.energy<24||rand(13)===0){p.energy=30;act(p,'sleep',7)}
   else if(p.mood<35||rand(p.id===10&&rain===2?2:6)===0){p.mood=90;p.toy=0;act(p,'play')}
+  else if(p.id===18)move(p,28+rand(44),37+rand(29))
   else move(p,deep?(p.x<50?58+rand(23):20+rand(23)):p.base+rand(15)-7)
  }
  paint(p)
@@ -202,7 +209,7 @@ function home(){
 }
 function theme(i){if(i===3)return alert('邀請海洋居民後，會自動開放海中區域。');state.theme=i;save();layout();home()}
 function settings(){
- show('園區設定',btn('省電模式 '+(state.eco?'開':'關'),'toggleEco()',state.eco)+'<h3>島上天氣</h3>'+['自動','晴天','下雨','下雪'].map((s,i)=>btn(s,'setRain('+i+')',state.climate===i)).join('')+'<p>跟著裝置時間變換日夜。自動天氣每十分鐘變化。省電時關閉粒子。</p><h3>搬家手冊</h3><p>進度存在此瀏覽器，換裝置請先匯出。</p>'+btn('匯出存檔','backup()')+btn('匯入存檔','restore.click()'))
+ show('園區設定',btn('省電模式 '+(state.eco?'開':'關'),'toggleEco()',state.eco)+'<h3>島上天氣</h3>'+['自動','晴天','下雨','下雪'].map((s,i)=>btn(s,'setRain('+i+')',state.climate===i)).join('')+'<p>全園固定白天。自動天氣每十分鐘變化。省電時關閉粒子。</p><h3>搬家手冊</h3><p>進度存在此瀏覽器，換裝置請先匯出。</p>'+btn('匯出存檔','backup()')+btn('匯入存檔','restore.click()'))
 }
 function toggleEco(){state.eco=!state.eco;save();climate();settings()}
 function setRain(i){state.climate=i;save();climate();settings()}
